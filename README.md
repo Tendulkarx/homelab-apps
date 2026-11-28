@@ -20,11 +20,12 @@ Each host checks out only its own folders (listed in `hosts/<host>`, see `hosts/
 | `dozzle` | prdsrv1 | Live logs of every container on all three hosts (login in 1Password `homelab-dozzle`) | `logs.` |
 | `homarr` | prdsrv1 | Dashboard: every app, host, VM, container, DNS and monitor on one page (replaced Homepage 2026-09-30) | `home.`, `dash.` |
 | `homelable` | prdsrv1 | Map of the lab (network canvas, rack view, docs) with live status checks (login in 1Password `homelab-homelable`) | `homelable.` |
+| `semaphore` | prdsrv1 | Semaphore UI: nightly drift checks of proxmox-lab (Terraform plan, Ansible `--check`), emails what differs; changes nothing (login in 1Password `homelab-semaphore`) | `semaphore.` |
 | `docker-socket-proxy` | all three | Read-only Docker API for Homarr and the Beszel agents (lists containers, refuses everything else) | port 2375, prdsrv1 only |
 | `beszel-agent` | all three | Sends the host's CPU, memory, disk, network and container stats to the Beszel hub; connects out, listens on no port | none |
 | `arcane` | prdsrv1 | Docker web UI for prdsrv1's stacks (edits the files in this repo on the server); sees only this host's folders and containers | `arcane.` |
 | `postgres` | prdsrv2 | PostgreSQL 18 (Paperless, Metabase and own databases) | 10.69.20.114:5432 |
-| `sqlserver` | prdsrv2 | SQL Server 2022 | 10.69.20.114:1433 |
+| `sqlserver` | prdsrv2 | SQL Server 2025 | 10.69.20.114:1433 |
 | `oracle` | prdsrv2 | Oracle Database Free | 10.69.20.114:1521 |
 | `pihole` | prdsrv2, prdsrv3 | DNS for the lab (primary; second on prdsrv3) | .114 and .115 port 53; admin pages `pihole.` and `pihole2.` |
 | `property-search` | prdsrv2 | Rightmove scraper job, run by n8n via `run.sh` (not a service); a log file per run in `logs/` | none |

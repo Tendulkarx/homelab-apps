@@ -33,6 +33,12 @@
 		reverse_proxy n8n:5678
 	}
 
+	# Semaphore, the nightly drift checks for proxmox-lab
+	@semaphore host semaphore.{$CADDY_BASE_DOMAIN}
+	handle @semaphore {
+		reverse_proxy semaphore:3000
+	}
+
 	# Homelable, the lab map
 	@homelable host homelable.{$CADDY_BASE_DOMAIN}
 	handle @homelable {

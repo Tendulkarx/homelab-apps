@@ -1,0 +1,48 @@
+# Semaphore UI: nightly drift checks for proxmox-lab, at semaphore.<domain> (decision 89 there).
+# It pulls proxmox-lab from GitHub and runs, every night, `terraform plan` for prod (read-only
+# Proxmox token semaphore@pve!drift, role PVEAuditor) and Ansible in --check --diff mode against the
+# Proxmox hosts and the prod VMs, then emails a summary of anything that differs from the repo.
+# The jobs change nothing; applying stays on the Mac. Its SSH key (1Password homelab-semaphore,
+# section ssh) is accepted only from prdsrv1. Its own data (projects, keys, run history) is in
+# database semaphore on Postgres (prdsrv2), so the nightly dump covers it; ./data holds the
+# generated config.json (secrets, mode 600) and the SSH known_hosts of the machines it checks.
+services:
+  semaphore:
+    image: semaphoreui/semaphore:v2.20.23
+    container_name: semaphore
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - TZ=Europe/London
+      - SEMAPHORE_SCHEDULE_TIMEZONE=Europe/London
+      - SEMAPHORE_WEB_ROOT=https://semaphore.${DOMAIN:?required variable DOMAIN is missing a value}
+      - SEMAPHORE_DB_DIALECT=postgres
+      - SEMAPHORE_DB_HOST=postgres
+      - SEMAPHORE_DB_PORT=5432
+      - SEMAPHORE_DB=semaphore
+      - SEMAPHORE_DB_USER=semaphore
+      - SEMAPHORE_DB_OPTIONS={"sslmode":"disable"}
+      - SEMAPHORE_ADMIN_NAME=Admin
+      # Alerts by email through Gmail (implicit TLS on 465), as Proxmox and Uptime Kuma do
+      - SEMAPHORE_EMAIL_ALERT=true
+      - SEMAPHORE_EMAIL_HOST=smtp.gmail.com
+      - SEMAPHORE_EMAIL_PORT=465
+      - SEMAPHORE_EMAIL_SECURE=true
+      - SEMAPHORE_EMAIL_TLS=true
+      # One admin: no sign-up, no projects made by others
+      - SEMAPHORE_NON_ADMIN_CAN_CREATE_PROJECT=false
+      - SEMAPHORE_MAX_PARALLEL_TASKS=2
+    extra_hosts:
+      - "postgres:10.69.20.114"
+    volumes:
+      - ./data/config:/etc/semaphore
+      - ./data/ssh:/home/semaphore/.ssh
+    # Localhost only, for checks on the server; the web address goes through Caddy.
+    ports:
+      - "127.0.0.1:3050:3000"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
