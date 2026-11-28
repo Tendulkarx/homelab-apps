@@ -3,7 +3,8 @@
 # `backend`) joins `proxy` for Caddy. On a bridge network the scanner sees addresses and open
 # ports but no MAC addresses; that is the trade for not putting it on the host network.
 # Proxmox: read-only user homelable@pve (PVEAuditor), token `map` on prx1 and prx2, in .env as
-# PROXMOX_ENDPOINTS. The optional MCP service is left out. Data (SQLite, uploads) is in ./data, covered by the
+# PROXMOX_ENDPOINTS. The optional MCP service is left out; its service key (MCP_SERVICE_KEY) is used by
+# guest-filter, which hides Guest Wi-Fi devices from Inventory (hide-guest.py). Data (SQLite, uploads) is in ./data, covered by the
 # nightly Proxmox backup of prdsrv1.
 services:
   backend:
@@ -39,6 +40,20 @@ services:
     networks:
       - default
       - proxy
+
+  # Hides devices on the Guest network (VLAN 40) from Inventory every 10 minutes: guests never reach the map.
+  # Homelable's own image (Python and httpx), so nothing extra to pin or update.
+  guest-filter:
+    image: ghcr.io/pouzor/homelable-backend:3.8.0
+    container_name: homelable-guest-filter
+    restart: unless-stopped
+    depends_on:
+      - backend
+    entrypoint: ["python", "-u", "/hide-guest.py"]
+    environment:
+      - MCP_SERVICE_KEY=${MCP_SERVICE_KEY:?required variable MCP_SERVICE_KEY is missing a value}
+    volumes:
+      - ./hide-guest.py:/hide-guest.py:ro
 
 networks:
   proxy:
