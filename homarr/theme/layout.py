@@ -7,7 +7,8 @@
 
 Widget settings are defaults for new widgets only: what you change in Homarr itself (a chart's
 period, which figures a card shows) stays. One plain section holds everything; headed groups are Homarr containers that never collapse.
-The app tiles come from ../apps.toml (one balanced row per group): edit that file, then run this.
+The app tiles come from ../apps.toml (six to a row, the same size in every group; a seventh starts
+a new row and the group grows to fit): edit that file, then run this.
 Homarr 2 keeps two layouts per board, Base (desktop, 12 columns) and Mobile (3 columns); this
 sets the Base positions and keeps Mobile's own, adding new things at the bottom of Mobile.
 The look is set separately by apply_theme.py.
@@ -48,6 +49,9 @@ MOBILE_MIN = {"Servers": 4}
 GROUPS = [("Overview", 2), ("Apps", 1), ("Monitoring & network", 1), ("Infrastructure", 1), ("Servers", 3), ("Backups & jobs", 2),
           ("Host history", 4), ("Containers & updates", 6), ("Notes", 4)]
 TOP_ROW = 0
+# App tiles per row: every tile is 12 / TILES_PER_ROW columns wide in every group, so tiles line
+# up across groups. A group's height above is a minimum; tile groups grow a row per six tiles.
+TILES_PER_ROW = 6
 # Extra desktop layouts (Homarr 2 breakpoints) and the heights where they differ from Base. None:
 # a "Wide" layout with a half-height Backups & jobs row needed the 24-column grid (see SCALE).
 EXTRA_LAYOUTS = []
@@ -180,6 +184,7 @@ app_name = {v: k for k, v in apps.items()}
 tiles = {}
 for entry in spec["tile"]:
     tiles.setdefault(entry["group"], []).append(entry["name"])
+GROUPS = [(t, max(h, -(-len(tiles[t]) // TILES_PER_ROW)) if t in tiles else h) for t, h in GROUPS]
 
 # 2. Sections: the containers, Base positions from GROUPS; Mobile keeps its own
 by_title = {s["options"]["title"]: s for s in b["sections"] if s["kind"] == "container"}
@@ -302,8 +307,8 @@ for it in items:
         it["options"].update(layout="row", showTitle=True, openInNewTab=True, pingEnabled=True,
                              descriptionDisplayMode="tooltip")
         group = next(g for g, names in tiles.items() if name in names)
-        w = 12 // len(tiles[group])
-        place(it, cid[group], tiles[group].index(name) * w, 0, w, 1)
+        w, n = 12 // TILES_PER_ROW, tiles[group].index(name)
+        place(it, cid[group], (n % TILES_PER_ROW) * w, n // TILES_PER_ROW, w, 1)
     elif k == "clock":
         overview(it, 0)
     elif k == "weather":

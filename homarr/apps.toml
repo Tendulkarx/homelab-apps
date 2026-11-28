@@ -1,5 +1,5 @@
 # Every app tile on the Homelab board, in order within its group. layout.py creates or updates
-# the apps in Homarr from this file and places the tiles (one balanced row per group), so a new
+# the apps in Homarr from this file and places the tiles (six to a row, all the same size; more start a new row), so a new
 # or changed tile is one edit here, then `python3 theme/layout.py` on the Mac.
 #   icon: a name from github.com/homarr-labs/dashboard-icons (svg), or a full https:// address
 #   ping: the address Homarr checks for the status dot; leave it out for no dot
