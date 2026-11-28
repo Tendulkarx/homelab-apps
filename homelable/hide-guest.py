@@ -25,6 +25,8 @@ while True:
         if ids:
             httpx.post(f"{API}/pending/bulk-hide", headers=HEADERS, json={"device_ids": ids}, timeout=30).raise_for_status()
             print(f"hid {len(ids)} guest device(s): " + ", ".join(d.get("hostname") or d["ip"] for d in pending if d["id"] in ids), flush=True)
-    except Exception as exc:  # the backend restarting, say: try again next round
+    except Exception as exc:  # the backend starting or restarting, say: try again in a minute
         print(f"guest filter: {exc}", flush=True)
+        time.sleep(60)
+        continue
     time.sleep(EVERY)
