@@ -1,0 +1,29 @@
+# Tailscale subnet router: remote access into the Server VLAN (10.69.20.0/24) for the owner's devices
+# when away from home. proxmox-lab decision 91; the tailnet's rules and DNS are Terraform there
+# (terraform/envs/tailnet). Runs on prdsrv3 (prx2), apart from the apps it leads to.
+# Userspace networking: prdsrv3 is an unprivileged container without /dev/net/tun, and this mode
+# needs none (no host change). It forwards TCP and UDP, so web pages, SSH and DNS work; ping
+# through it does not. Traffic reaches the lab from 10.69.20.115, so the lab's allow-lists that
+# trust .115 (the databases) also see remote devices as .115; the tailnet rules decide who gets in.
+# Host network: connections to the lab start from prdsrv3 itself, and Tailscale can open its own
+# UDP port for direct (not relayed) connections. State (the node key) is in ./data; the one-time
+# join key in .env is used only when ./data is empty.
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.104.7
+    container_name: tailscale
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    environment:
+      - TS_HOSTNAME=prdsrv3
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_ROUTES=10.69.20.0/24
+      - TS_EXTRA_ARGS=--advertise-tags=tag:router
+      - TS_AUTH_ONCE=true
+      # Health for Uptime Kuma at http://10.69.20.115:9002/healthz (200 once connected)
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_LOCAL_ADDR_PORT=10.69.20.115:9002
+    volumes:
+      - ./data:/var/lib/tailscale

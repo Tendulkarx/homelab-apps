@@ -32,6 +32,7 @@ Each host checks out only its own folders (listed in `hosts/<host>`, see `hosts/
 | `dozzle-agent` | prdsrv2, prdsrv3 | Lets Dozzle read this host's logs (the lab's own certificate) | port 7007 |
 | `uptime-kuma` | prdsrv3 | Uptime monitoring | `uptime.` |
 | `beszel` | prdsrv3 | Beszel hub: resource history and alerts for the VMs, prdsrv3 and both Proxmox hosts | `beszel.` |
+| `tailscale` | prdsrv3 | Tailscale subnet router: the owner's devices reach 10.69.20.0/24 from anywhere (userspace mode; rules and DNS in proxmox-lab `terraform/envs/tailnet`) | none (health on 10.69.20.115:9002) |
 | `nebula-sync` | prdsrv3 | Copies lists and local DNS from the primary Pi-hole every hour | none |
 | `backups` | prdsrv1, prdsrv2 | Nightly dumps of what runs on the host into `/opt/backups` (01:30, 14 days), encrypted off-site copy (03:00); timers from proxmox-lab | none |
 

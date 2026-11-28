@@ -6,3 +6,4 @@ hosts
 docker-socket-proxy
 beszel-agent
 beszel
+tailscale
