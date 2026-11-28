@@ -56,6 +56,14 @@ description = "Lab map: network, rack and docs"
 
 [[tile]]
 group = "Apps"
+name = "Semaphore"
+href = "https://semaphore.{DOMAIN}"
+icon = "semaphore"
+ping = "https://semaphore.{DOMAIN}/api/ping"
+description = "Nightly drift checks: lab vs repo"
+
+[[tile]]
+group = "Apps"
 name = "GitHub"
 href = "https://github.com/Tendulkarx?tab=repositories"
 icon = "github"
