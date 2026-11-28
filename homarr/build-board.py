@@ -74,6 +74,7 @@ APPS = [
     ("Backup Server", "Proxmox Backup Server on prx2", "proxmox", "https://10.69.20.131:8007", ""),
     ("UniFi", "Network dashboard on the UDM SE", "ubiquiti-unifi", "https://10.69.1.1/network/default/dashboard", ""),
     ("Cloudflare", f"{DOMAIN} DNS", "cloudflare", "https://dash.cloudflare.com", ""),
+    ("Tailscale", "Remote access: router on prdsrv3", "tailscale", "https://login.tailscale.com/admin/machines", "http://10.69.20.115:9002/healthz"),
 ]
 
 existing = {a["name"]: a["id"] for a in call("GET", "/api/apps")}

@@ -114,6 +114,14 @@ icon = "cloudflare"
 description = "{DOMAIN} DNS"
 
 [[tile]]
+group = "Monitoring & network"
+name = "Tailscale"
+href = "https://login.tailscale.com/admin/machines"
+icon = "tailscale"
+ping = "http://10.69.20.115:9002/healthz"
+description = "Remote access: router on prdsrv3"
+
+[[tile]]
 group = "Infrastructure"
 name = "prx1"
 href = "https://prx1.{DOMAIN}"
