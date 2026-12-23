@@ -8,7 +8,7 @@
 # nightly Proxmox backup of prdsrv1.
 services:
   backend:
-    image: ghcr.io/pouzor/homelable-backend:3.8.0
+    image: ghcr.io/pouzor/homelable-backend:4.0.0
     container_name: homelable-backend
     restart: unless-stopped
     env_file: .env
@@ -29,7 +29,7 @@ services:
       - ./data:/app/data
 
   frontend:
-    image: ghcr.io/pouzor/homelable-frontend:3.8.0
+    image: ghcr.io/pouzor/homelable-frontend:4.0.0
     container_name: homelable
     restart: unless-stopped
     depends_on:
@@ -44,7 +44,7 @@ services:
   # Hides devices on the Guest network (VLAN 40) from Inventory every 10 minutes: guests never reach the map.
   # Homelable's own image (Python and httpx), so nothing extra to pin or update.
   guest-filter:
-    image: ghcr.io/pouzor/homelable-backend:3.8.0
+    image: ghcr.io/pouzor/homelable-backend:4.0.0
     container_name: homelable-guest-filter
     restart: unless-stopped
     depends_on:
