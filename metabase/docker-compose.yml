@@ -1,6 +1,6 @@
 services:
   metabase:
-    image: metabase/metabase:v0.65.8.2
+    image: metabase/metabase:v0.66.3.1
     container_name: metabase
     restart: unless-stopped
     env_file: .env
