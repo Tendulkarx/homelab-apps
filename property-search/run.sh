@@ -40,9 +40,16 @@ fast_forward_homelab_apps() {
 
 main() {
   cd "$(dirname "$0")"
+  mkdir -p logs && chmod 1777 logs
+  # One at a time: overlapping runs would ask Rightmove twice and could email twice. The lock
+  # goes when this script ends, however it ends.
+  exec 9>logs/.run.lock
+  if ! flock --nonblock 9; then
+    echo "run.sh: another run is still going; not starting a second one" >&2
+    return 75
+  fi
   fast_forward_homelab_apps
   stamp=$(date +%Y-%m-%d_%H-%M-%S)
-  mkdir -p logs && chmod 1777 logs
   find logs -name 'property_search_*.log*' -mtime +90 -delete
   local rc=0
   docker compose run --name "property-search_$stamp" --no-TTY property-search \
